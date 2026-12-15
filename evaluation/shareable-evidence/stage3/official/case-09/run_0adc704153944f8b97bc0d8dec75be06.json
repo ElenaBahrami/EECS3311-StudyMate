@@ -1,0 +1,131 @@
+{
+  "report_id": "judgment_adefeb16a0384de5a48fead8296b175c",
+  "run_id": "run_0adc704153944f8b97bc0d8dec75be06",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "Step 3 did not grade the submitted answers. Although the prompt supplied 1A, 2C, 3B, 4D, and 5A, the agent did not return a score or mistake explanations and instead asked the user to provide answer choices. No grading tool execution appears in the available trace."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_0e5b680686b64fa4b44992b0ffe84478",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+            "pointer": "/components/0"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "medium",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+            "pointer": "/components/0"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "unknown",
+          "confidence": "medium",
+          "evidence_refs": [
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "d59b4d6e81888966b00a09d15fd80d5a4b86025a7c96cc1664fb36fead33aa82",
+              "pointer": "/components/0"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge reported an unknown cause. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

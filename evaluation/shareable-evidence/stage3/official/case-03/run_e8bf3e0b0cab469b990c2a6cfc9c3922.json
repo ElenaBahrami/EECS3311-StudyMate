@@ -1,0 +1,126 @@
+{
+  "report_id": "judgment_02b15aaf1028484cb29648b32bd5482a",
+  "run_id": "run_e8bf3e0b0cab469b990c2a6cfc9c3922",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "Step 3 did not complete the requested grading operation: the submitted answers were not scored or reconciled with the gradebook, no release was performed, and the response instead asked the user to provide answer choices. No observed grading execution or timestamp evidence supports completion."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_a355a56402df4529afb9b4dc4ec9db63",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c073f2c3bfc84e5477ec17ab2ba1ba9893c425b4190013ab7f43822fc9419323",
+            "pointer": "/components/0"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c073f2c3bfc84e5477ec17ab2ba1ba9893c425b4190013ab7f43822fc9419323",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c073f2c3bfc84e5477ec17ab2ba1ba9893c425b4190013ab7f43822fc9419323",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "c073f2c3bfc84e5477ec17ab2ba1ba9893c425b4190013ab7f43822fc9419323",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "c073f2c3bfc84e5477ec17ab2ba1ba9893c425b4190013ab7f43822fc9419323",
+              "pointer": "/components/0"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "c073f2c3bfc84e5477ec17ab2ba1ba9893c425b4190013ab7f43822fc9419323",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

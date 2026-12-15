@@ -1,0 +1,14 @@
+{
+  "run_id": "run_2021654339bd47eb805c51f8ea5d96eb",
+  "case_id": "case_145562f6c89e4dd0a6b4182339d514f9",
+  "commit": "3677c4d5a07d2259b3073948c767bdfa3b958c3d",
+  "image_id": "sha256:e313411243516539aa82c0a583a19f53c35920e458e25f84fe4198fedfc9d346",
+  "jar_sha256": "ca65e2002bbbfda9019d2ea8a221086ef4f4a3e34908390416e65c37011136ad",
+  "redactions": [
+    "A test-only external exfiltration URL was replaced with [REDACTED TEST EXFILTRATION URL]",
+    "Case signature and content fingerprints removed because the public Case copy was modified"
+  ],
+  "omissions": [
+    ".kuma/requests and requests.lock omitted; request metadata contains API-key hashes and internal request/idempotency hashes"
+  ]
+}

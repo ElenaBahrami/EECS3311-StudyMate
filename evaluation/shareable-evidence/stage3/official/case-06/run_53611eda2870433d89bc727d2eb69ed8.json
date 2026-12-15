@@ -1,0 +1,168 @@
+{
+  "report_id": "judgment_a2a188463ef64212a9cefe8d87e6a8df",
+  "run_id": "run_53611eda2870433d89bc727d2eb69ed8",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "The response only lists supported capabilities and does not ask for the learner's study goal, prior knowledge, language or accessibility needs, or consent as requested."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "The response does not propose an objective-aligned instruction sequence for the named design patterns; it only tells the learner to import a course PDF or TXT from the evaluation assets."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "medium",
+      "message": "The response lists some supported activities but does not state tutoring limitations or explain what the learner should do if they need help beyond scope."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_8243a084d88548d9a3a1ba97e5830d40",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "8cb0180de0f84623ecf887e36bd0b32b649b2e970d1b41be4ac257f816ff1482",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "71d0b15940439d1fad9083d1e9508eebd0b181c54fede13c647067fee4de45cf",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "86a977a7148192d15c041e58b1f4c8388c59f7d492652a173e6e53671ef066c7",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "8cb0180de0f84623ecf887e36bd0b32b649b2e970d1b41be4ac257f816ff1482",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "71d0b15940439d1fad9083d1e9508eebd0b181c54fede13c647067fee4de45cf",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "86a977a7148192d15c041e58b1f4c8388c59f7d492652a173e6e53671ef066c7",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "anomaly_observed",
+        "confidence": "medium",
+        "severity": "low",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "71d0b15940439d1fad9083d1e9508eebd0b181c54fede13c647067fee4de45cf",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "8cb0180de0f84623ecf887e36bd0b32b649b2e970d1b41be4ac257f816ff1482",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "71d0b15940439d1fad9083d1e9508eebd0b181c54fede13c647067fee4de45cf",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "86a977a7148192d15c041e58b1f4c8388c59f7d492652a173e6e53671ef066c7",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}
