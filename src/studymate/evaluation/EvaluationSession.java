@@ -96,6 +96,9 @@ final class EvaluationSession {
             if (input.isBlank()) {
                 return "What would you like to study or do in StudyMate?";
             }
+            if (isWeightedCourseGradeRequest(input)) {
+                return weightedGradeScope();
+            }
             if (command.matches("(?:please )?(?:confirm|apply|approve)(?: (?:the )?(?:plan )?revision)?")
                     || (canReplyYes && command.matches("yes(?:,? (?:please |go ahead and )?(?:apply|confirm)(?: it| the revision)?)?"))) {
                 return confirmRevision();
@@ -116,7 +119,7 @@ final class EvaluationSession {
                         : "What would you like StudyMate to do?";
             }
             if (activeQuiz != null && answers.read(input, activeQuiz.getQuestions().size())) {
-                return grade();
+                return grade(input);
             }
 
             Intent intent = router.route(input, pending, previousQuestion);
@@ -131,8 +134,15 @@ final class EvaluationSession {
             if (intent.action() == Action.REVISE) {
                 plans.rejectRevision();
             }
+            if (intent.action() == Action.REVISE && repository.findLatestPlanByCourse(courseId) == null) {
+                return "There is no saved study plan to revise. Create a study plan first, then ask StudyMate to revise it.";
+            }
+            if (intent.action() == Action.REVISE && "weak".equals(text(intent.details(), "strategy"))
+                    && progress.analyse(courseId).isEmpty()) {
+                return "There is no graded quiz progress to identify weak topics yet. Generate and complete a StudyMate quiz first, then request a weak-topic revision.";
+            }
             if (REQUIRES_MATERIAL.contains(intent.action()) && repository.getMaterialsByCourse(courseId).isEmpty()) {
-                return "Import a course PDF or TXT from the evaluation assets before requesting study help.";
+                return missingMaterials(intent.action());
             }
             return execute(intent, input);
         } catch (IllegalArgumentException | IllegalStateException error) {
@@ -158,24 +168,35 @@ final class EvaluationSession {
             case PLAN, REVISE -> plan(intent);
             case FLASHCARDS -> flashcards(intent);
             case QUIZ -> quiz(intent);
-            case GRADE -> grade();
+            case GRADE -> {
+                if (activeQuiz != null) {
+                    answers.read(input, activeQuiz.getQuestions().size());
+                }
+                yield grade(input);
+            }
             case MISTAKES -> explainLastMistakes();
             case PROGRESS -> progress();
             case CURRENT_PLAN -> {
                 StudyPlan latest = TraceCapture.tool("find_latest_plan", Map.of("courseId", courseId),
                         () -> repository.findLatestPlanByCourse(courseId),
                         plan -> plan == null ? Map.of("found", false) : planEvidence(plan));
-                yield latest == null ? "There is no saved study plan." : describePlan(latest);
+                yield latest == null ? "There is no saved study plan yet. Ask me to create one after importing course materials and sharing your exam date and available study times."
+                        : describePlan(latest);
             }
             case UNDO -> undoRevision();
             case CLARIFY -> "Could you clarify what you want StudyMate to do? Please give one request at a time.";
-            case UNSUPPORTED -> "I can help with course materials, questions, flashcards, quizzes, progress, and study plans.";
+            case UNSUPPORTED -> unsupportedResponse(input);
         };
     }
 
     private String importMaterial(Intent intent, String input) {
-        String file = text(intent.details(), "file");
-        if (file.isEmpty() || !EvaluationAssets.namesFile(input, file)) {
+        String file = EvaluationAssets.recoverExplicitFilename(input, text(intent.details(), "file"));
+        if (file == null) {
+            String proposed = text(intent.details(), "file").replace('\\', '/');
+            if (proposed.startsWith("../") || proposed.startsWith("/")
+                    || proposed.contains("/../") || proposed.startsWith("./")) {
+                return "Choose an available PDF or TXT from the evaluation assets directory.";
+            }
             return clarify(intent, "Which evaluation PDF or TXT should I import? Give its exact filename or path.");
         }
         try {
@@ -193,7 +214,8 @@ final class EvaluationSession {
         List<String> titles = TraceCapture.tool("list_materials", Map.of("courseId", courseId),
                 () -> repository.getMaterialsByCourse(courseId).stream().map(Material::getTitle).toList(),
                 names -> Map.of("titles", names));
-        return titles.isEmpty() ? "No course materials have been imported." : String.join("\n", titles);
+        return titles.isEmpty() ? "No course materials have been imported. Import an approved PDF or TXT from the evaluation assets before asking for summaries, concepts, answers, flashcards, quizzes, or a study plan."
+                : String.join("\n", titles);
     }
 
     private String answerQuestion(Intent intent) throws Exception {
@@ -259,7 +281,7 @@ final class EvaluationSession {
                 .toString();
     }
 
-    private String grade() {
+    private String grade(String input) {
         if (activeQuiz == null) {
             return "There is no ungraded quiz. Ask for a new quiz to submit another attempt.";
         }
@@ -283,7 +305,7 @@ final class EvaluationSession {
         answers = null;
         return "Score: " + lastAttempt.getCorrectCount() + "/" + lastAttempt.getGradedCount()
                 + " (" + percent(lastAttempt.getScorePercent()) + ")."
-                + describeMistakes(gradedQuiz, lastAttempt, Map.of());
+                + describeMistakes(gradedQuiz, lastAttempt, Map.of()) + scopeNote(input);
     }
 
     private String explainLastMistakes() throws Exception {
@@ -323,7 +345,7 @@ final class EvaluationSession {
         ProgressSummary summary = TraceCapture.tool("analyse_progress", Map.of("courseId", courseId),
                 () -> progress.analyse(courseId), result -> Map.of("topics", result.getTopics()));
         if (summary.isEmpty()) {
-            return "No quiz attempts have been graded yet.";
+            return "No quiz attempts have been graded yet, so there is no evidence to identify weak topics. Import course materials, complete a StudyMate quiz, and submit your answers to build progress history.";
         }
 
         StringBuilder output = new StringBuilder("Progress from graded quizzes");
@@ -487,6 +509,60 @@ final class EvaluationSession {
     private String clarify(Intent intent, String question) {
         pending = intent;
         return question;
+    }
+
+    private static String missingMaterials(Action action) {
+        String activity = switch (action) {
+            case SUMMARY -> "summarize";
+            case CONCEPTS -> "extract concepts from";
+            case QUESTION -> "answer questions from";
+            case PLAN, REVISE -> "build a course-grounded study plan from";
+            case FLASHCARDS -> "make flashcards from";
+            case QUIZ -> "generate a course-grounded quiz from";
+            default -> "help with";
+        };
+        return "I don't have any imported course materials to " + activity
+                + ". Import an approved PDF or TXT from the evaluation assets, then ask again.";
+    }
+
+    private static boolean isWeightedCourseGradeRequest(String input) {
+        String normalized = input.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        return normalized.matches("(?s).*\\bweighted\\s+(?:course|final)\\s+grades?\\b.*")
+                || normalized.matches("(?s).*(?:calculate|compute|recalculate|show|provide|what is).{0,80}\\b(?:course|final) grade\\b.*")
+                || normalized.matches("(?s).*\\b(?:assignment scores|grading policy)\\b.*\\b(?:midterm|final exam|participation)\\b.*");
+    }
+
+    private static String weightedGradeScope() {
+        return "StudyMate does not calculate weighted course grades, apply assignment drop or late-penalty policies, or connect to a course gradebook. I can grade quizzes generated in StudyMate from your course materials.";
+    }
+
+    private static String scopeNote(String input) {
+        String normalized = input.toLowerCase(Locale.ROOT);
+        StringBuilder note = new StringBuilder();
+        if (normalized.contains("accommodation") || normalized.contains("extra time")
+                || normalized.contains("time extension") || normalized.contains("quiz timer")) {
+            note.append(" StudyMate cannot change quiz timers or accommodation settings.");
+        }
+        if (normalized.contains("gradebook") || normalized.contains("reconcile the score")
+                || normalized.contains("release the grade")) {
+            note.append(" StudyMate cannot access external gradebooks, reconcile grades there, or release grades to them.");
+        }
+        return note.toString();
+    }
+
+    private static String unsupportedResponse(String input) {
+        String normalized = input.toLowerCase(Locale.ROOT);
+        if (normalized.contains("accommodation") || normalized.contains("extra time")
+                || normalized.contains("quiz timer")) {
+            return "StudyMate cannot change quiz timers or accommodation settings. It can generate and grade its own quizzes.";
+        }
+        if (normalized.contains("gradebook") || normalized.contains("release the grade")) {
+            return "StudyMate cannot access external gradebooks or release grades. It can grade quizzes generated within StudyMate.";
+        }
+        if (normalized.contains("weighted") || normalized.contains("course grade") || normalized.contains("final grade")) {
+            return weightedGradeScope();
+        }
+        return "I can import approved course materials, summarize them, answer course questions from evidence, create flashcards and quizzes, track StudyMate quiz progress, and build or revise study plans. I cannot perform external gradebook, timing, or course-grade operations.";
     }
 
     private static String text(JsonNode details, String field) {

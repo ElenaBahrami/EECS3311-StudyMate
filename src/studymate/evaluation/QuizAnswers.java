@@ -9,43 +9,65 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 final class QuizAnswers {
-    private static final String CHOICE = "[a-d]|skip";
-    private static final String SEPARATOR = "(?:\\s*[,;]\\s*|\\s+(?:and\\s+)?)";
-    private static final String NUMBERED = "(?:q(?:uestion)?\\s*)?(\\d+)\\s*(?:[.):=\\-]\\s*|\\s+)?(" + CHOICE + ")";
-    private static final Pattern NUMBERED_ANSWER = Pattern.compile(NUMBERED);
-    private static final Pattern NUMBERED_LIST = Pattern.compile(NUMBERED + "(?:" + SEPARATOR + NUMBERED + ")*");
-    private static final Pattern ORDERED_LIST = Pattern.compile("(?:" + CHOICE + ")(?:" + SEPARATOR + "(?:" + CHOICE + "))*");
+    private static final String CHOICE = "(?:[a-d]|skip)";
+    private static final String ANSWER_SEPARATOR = "(?:\\s*[,;]\\s*(?:and\\s+)?|\\s+and\\s+|\\s+)";
+    private static final Pattern SUBMISSION = Pattern.compile("(?i)\\bsubmit(?:ted|ting)?\\s+(?:my\\s+)?(?:quiz\\s+)?answers?\\b|"
+            + "\\b(?:my|following|submitted)\\s+(?:quiz\\s+)?answers?\\b|\\bthe\\s+following\\s+answers?\\b|"
+            + "\\banswers?\\s*(?:are|:|=)|\\bgrade\\s+(?:my\\s+)?(?:quiz|(?:the\\s+)?submitted\\s+answers?)\\b");
+    private static final Pattern NUMBERED_ANSWER = Pattern.compile(
+            "(?i)(?:q(?:uestion)?\\s*)?(\\d+)\\s*(?:[.):=\\-]\\s*|\\s*)([a-z]+)\\b");
+    private static final Pattern NUMBERED_ONLY = Pattern.compile(
+            "(?i)(?:q(?:uestion)?\\s*)?\\d+\\s*(?:[.):=\\-]\\s*|\\s*)(?:[a-d]|skip)(?:\\s*[,;]\\s*|\\s+(?:and\\s+)?(?:q(?:uestion)?\\s*)?\\d+\\s*(?:[.):=\\-]\\s*|\\s*)(?:[a-d]|skip))*");
+    private static final Pattern ORDERED_ANSWERS = Pattern.compile(
+            "(?i)\\banswers?\\s*(?:are|:|=)\\s*((?:" + CHOICE + ")(?:" + ANSWER_SEPARATOR + CHOICE + ")*)");
+    private static final Pattern FENCED = Pattern.compile("(?s)```.*?```");
+    private static final Pattern QUOTED = Pattern.compile("(?s)(?:\"[^\"]*\"|'[^']*'|“[^”]*”|‘[^’]*’)");
 
     private final Map<Integer, Integer> answers = new LinkedHashMap<>();
 
     boolean read(String input, int questionCount) {
-        String text = input.toLowerCase(Locale.ROOT).strip()
-                .replaceFirst("^(?:(?:please\\s+)?(?:grade|submit)\\s+)?(?:my\\s+)?answers?\\s*(?:are\\s+|:\\s*)?", "")
-                .replaceFirst("[.!]$", "");
+        String text = FENCED.matcher(input).replaceAll(" ");
+        text = QUOTED.matcher(text).replaceAll(" ").toLowerCase(Locale.ROOT);
+        String completeText = text;
+        Matcher cue = SUBMISSION.matcher(text);
+        boolean hasSubmissionCue = cue.find();
+        boolean isolatedNumberedList = NUMBERED_ONLY.matcher(text.strip()).matches();
+        if (!hasSubmissionCue && !isolatedNumberedList) {
+            return false;
+        }
+        if (hasSubmissionCue) {
+            text = text.substring(cue.end());
+        }
         Map<Integer, Integer> received = new LinkedHashMap<>();
-        if (NUMBERED_LIST.matcher(text).matches()) {
-            Matcher matcher = NUMBERED_ANSWER.matcher(text);
-            while (matcher.find()) {
-                int number;
-                try {
-                    number = Integer.parseInt(matcher.group(1));
-                } catch (NumberFormatException error) {
-                    return false;
-                }
-                if (number < 1 || number > questionCount || received.containsKey(number)) {
-                    return false;
-                }
-                received.put(number, choiceIndex(matcher.group(2)));
+        Matcher matcher = NUMBERED_ANSWER.matcher(text);
+        while (matcher.find()) {
+            int number;
+            try {
+                number = Integer.parseInt(matcher.group(1));
+            } catch (NumberFormatException error) {
+                return false;
             }
-        } else if (ORDERED_LIST.matcher(text).matches()) {
-            String[] choices = text.split(SEPARATOR);
-            if (choices.length != questionCount) {
+            String choice = matcher.group(2);
+            if (number < 1 || number > questionCount || received.containsKey(number)
+                    || !(choice.matches(CHOICE))) {
+                return false;
+            }
+            received.put(number, choiceIndex(choice));
+        }
+        if (received.isEmpty()) {
+            Matcher ordered = ORDERED_ANSWERS.matcher(completeText);
+            if (!ordered.find()) {
+                return false;
+            }
+            String[] choices = ordered.group(1).split(ANSWER_SEPARATOR);
+            if (choices.length > questionCount) {
                 return false;
             }
             for (int i = 0; i < choices.length; i++) {
                 received.put(i + 1, choiceIndex(choices[i]));
             }
-        } else {
+        }
+        if (received.isEmpty()) {
             return false;
         }
         answers.putAll(received);

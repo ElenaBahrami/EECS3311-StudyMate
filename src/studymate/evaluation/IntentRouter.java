@@ -24,7 +24,7 @@ final class IntentRouter {
             Classify the current StudyMate user message and extract arguments. Return one JSON
             object with an action and only the applicable fields below. Do not answer the user,
             report operations, use tools, or choose more than one action.
-            - IMPORT: file (verbatim path of one PDF or TXT explicitly named by the user)
+            - IMPORT: file (verbatim filename explicitly named by the user; do not add a directory prefix)
             - MATERIALS: list imported files
             - SUMMARY: summarize the course materials
             - CONCEPTS: extract key concepts from the course materials
@@ -36,13 +36,21 @@ final class IntentRouter {
               if the user explicitly asks to reuse their previous availability)
             - CURRENT_PLAN: show the saved plan
             - FLASHCARDS or QUIZ: topic, count (integer), and for QUIZ difficulty (easy, medium, hard)
-            - GRADE: submit or grade quiz answers. Do not supply or interpret answers.
+            - GRADE: submit or grade answers for the active StudyMate quiz. Do not supply or interpret
+              answer choices. Grading and requested mistake feedback are one StudyMate operation.
+              Do not claim to change timers, accommodations, or external gradebooks.
             - MISTAKES: explain mistakes from the last graded quiz
             - PROGRESS: show performance or weak topics
             - UNDO: explicitly request undo of a previously applied study plan revision
             - CLARIFY: use when intent is ambiguous, multiple actions or
               files were requested, or a reference cannot be resolved
             - UNSUPPORTED: unrelated requests and capabilities outside the list
+
+            Weighted course-grade calculations, assignment drop or late-penalty rules, external
+            gradebook access, and quiz timing accommodations are unsupported. Clearly state that
+            boundary instead of treating those requests as course-content questions or claiming
+            to perform them. If a user combines supported quiz grading with an unsupported clause,
+            complete only the supported grading operation and explain the unsupported clause.
 
             Omit unknown fields. Never guess dates, study time, file paths, topics, or counts.
             Resolve clear relative dates using the supplied current date. Expand a repeating
