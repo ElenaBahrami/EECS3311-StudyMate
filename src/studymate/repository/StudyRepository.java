@@ -23,22 +23,25 @@ import studymate.model.QuizAttempt;
 import studymate.model.StudyPlan;
 import studymate.model.StudySession;
 
-public class StudyRepository {
+public class StudyRepository implements AutoCloseable {
 
     private static final String DATABASE_URL =
             "jdbc:sqlite:studymate.db";
 
-    private Connection connection;
+    private final Connection connection;
 
     public StudyRepository() {
+        this(DATABASE_URL);
+    }
+
+    public StudyRepository(String databaseUrl) {
+        try {
+            connection = DriverManager.getConnection(databaseUrl);
+        } catch (SQLException e) {
+            throw new RuntimeException("Unable to connect to database.", e);
+        }
 
         try {
-
-            connection =
-                    DriverManager.getConnection(
-                            DATABASE_URL
-                    );
-
             try (Statement statement =
                          connection.createStatement()) {
 
@@ -55,12 +58,21 @@ public class StudyRepository {
             ensureStudyPlanVersionColumn();
 
         } catch (SQLException e) {
-
+            try {
+                connection.close();
+            } catch (SQLException closeError) {
+                e.addSuppressed(closeError);
+            }
             throw new RuntimeException(
                     "Unable to connect to database.",
                     e
             );
         }
+    }
+
+    @Override
+    public void close() throws SQLException {
+        connection.close();
     }
 
     // =====================================================

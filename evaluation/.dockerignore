@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!check_kuma.py
+!evaluate.py
+!preflight.py
+!java_session.py
+!local_model.py
+!requirement.md
+!my-agent.jar
+!assets/
+assets/*
+!assets/software-design-notes.txt

@@ -4,6 +4,8 @@ import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.responses.Response;
 import com.openai.models.responses.ResponseCreateParams;
+import java.util.function.Function;
+import studymate.telemetry.TraceCapture;
 
 public class OpenAIAdapter
         implements LLMClient {
@@ -35,6 +37,10 @@ public class OpenAIAdapter
                         .build();
     }
 
+    OpenAIAdapter(OpenAIClient client) {
+        this.client = client;
+    }
+
     @Override
     public ModelReply generate(
             String context,
@@ -61,10 +67,12 @@ public class OpenAIAdapter
                         .input(input)
                         .build();
 
-        Response response =
-                client.responses()
-                        .create(params);
+        String output = TraceCapture.responses(MODEL_ID, input,
+                () -> extractText(client.responses().create(params)), Function.identity());
+        return ModelReply.finalReply(output);
+    }
 
+    private static String extractText(Response response) {
         StringBuilder output =
                 new StringBuilder();
 
@@ -99,8 +107,6 @@ public class OpenAIAdapter
             );
         }
 
-        return ModelReply.finalReply(
-                output.toString()
-        );
+        return output.toString();
     }
 }

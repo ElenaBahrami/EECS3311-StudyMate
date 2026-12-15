@@ -200,3 +200,8 @@ https://github.com/ElenaBahrami/EECS3311-StudyMate
 **Elena Bahrami Hezaveh**  
 **Student Number:221487616**
 EECS3311 Software Design  
+
+## Stage 3 KUMA evaluation
+
+See [the StudyMate evaluation setup](evaluation/README.md) for the Java 21
+Docker build, local preflight, Strategy Group selection, and official run commands.

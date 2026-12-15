@@ -1,0 +1,33 @@
+EECS3311 Software Design — synthetic evaluation notes
+
+Strategy
+A context delegates an algorithm to a strategy through a common interface.
+The caller can substitute an implementation without changing the context.
+For example, a scheduler can choose deadline ordering or weak-topic ordering.
+
+Command
+A command represents a request as an object. A reversible command can retain
+the state needed to undo the action. A preview shows a proposal without
+applying it. Undo in a versioned system can restore previous contents while
+creating a new version.
+
+Adapter
+An adapter translates between an interface a caller expects and the interface
+an existing implementation exposes. It changes the interface the caller uses
+without requiring the existing implementation to adopt that interface.
+
+Observer
+A publisher notifies registered observers when an event occurs. For example,
+a progress view can refresh after a quiz attempt commits, rather than showing
+an outcome that has not been saved.
+
+Repository
+A repository mediates access to stored domain objects. An application can use
+the same repository interface when working with persistent records or an
+isolated test database.
+
+Campus Planner study exercise (fictional)
+The project uses the "Maple checkpoint" to review one scheduling decision.
+The Maple checkpoint lasts 18 minutes. Students first compare two possible
+strategies, then write a short reason for the strategy they chose. The notes
+provide no exam room, instructor contact details, or official exam date.

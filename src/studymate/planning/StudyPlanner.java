@@ -3,6 +3,7 @@ package studymate.planning;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -121,7 +122,7 @@ public class StudyPlanner {
             List<StudyTopic> topics,
             List<StudySession> sessions) {
 
-        Map<String, Integer> allocatedMinutes =
+        Map<String, Long> allocatedMinutes =
                 new HashMap<>();
 
         for (StudySession session :
@@ -129,36 +130,22 @@ public class StudyPlanner {
 
             allocatedMinutes.merge(
                     session.getTopic(),
-                    session.getMinutes(),
-                    Integer::sum
+                    (long) session.getMinutes(),
+                    Long::sum
             );
         }
 
-        List<String> unscheduled =
-                new ArrayList<>();
+        Map<String, Long> requiredMinutes = new LinkedHashMap<>();
+        for (StudyTopic topic : topics) {
+            requiredMinutes.merge(topic.getName(), (long) topic.getEstimatedMinutes(), Long::sum);
+        }
 
-        for (StudyTopic topic :
-                topics) {
-
-            int allocated =
-                    allocatedMinutes
-                            .getOrDefault(
-                                    topic.getName(),
-                                    0
-                            );
-
-            int remaining =
-                    topic.getEstimatedMinutes()
-                            - allocated;
-
+        List<String> unscheduled = new ArrayList<>();
+        for (Map.Entry<String, Long> requirement : requiredMinutes.entrySet()) {
+            String topic = requirement.getKey();
+            long remaining = requirement.getValue() - allocatedMinutes.getOrDefault(topic, 0L);
             if (remaining > 0) {
-
-                unscheduled.add(
-                        topic.getName()
-                                + " ("
-                                + remaining
-                                + " min remaining)"
-                );
+                unscheduled.add(topic + " (" + remaining + " min remaining)");
             }
         }
 

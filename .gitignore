@@ -21,3 +21,25 @@ bin/
 
 # Duplicate local Stage 1 copy
 StudyMate_Stage1.pdf
+
+# Stage 3 evaluation artifacts and local credentials
+/evaluation/my-agent.jar
+/evaluation/catalog.json
+/evaluation/results/
+/evaluation/.kuma/
+/evaluation/.venv/
+/evaluation/tmp/
+__pycache__/
+*.py[cod]
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+*.local
